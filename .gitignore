@@ -11,6 +11,10 @@ __pycache__/
 !/custom_nodes/your_remote_video/**
 /custom_nodes/your_remote_video/configs.json
 /custom_nodes/your_remote_video/__pycache__/
+!/custom_nodes/company_remote/
+!/custom_nodes/company_remote/**
+/custom_nodes/company_remote/configs.json
+/custom_nodes/company_remote/__pycache__/
 !/custom_nodes/websocket_image_save.py
 extra_model_paths.yaml
 /.vs

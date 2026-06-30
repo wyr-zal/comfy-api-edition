@@ -769,8 +769,11 @@ class PromptServer():
             if category_root in allowed_media_roots:
                 return False
 
+            if category_root == "company-remote":
+                return False
+
             if category_root == "partner":
-                return len(category_parts) > 1 and category_parts[1] not in allowed_media_roots
+                return True
 
             return category_root != "remote video api"
 
