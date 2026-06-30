@@ -1,0 +1,4 @@
+﻿/* Hide the Model Library sidebar entry. */
+.model-library-tab-button {
+  display: none !important;
+}
