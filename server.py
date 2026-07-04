@@ -755,7 +755,11 @@ class PromptServer():
 
             return info
 
-        def is_hidden_node_info(info):
+        def is_hidden_node_info(info, node_class=None):
+            allowed_node_names = {"PreviewAny"}
+            if node_class in allowed_node_names:
+                return False
+
             category = str(info.get("category", "")).lower()
             category_parts = [part.strip() for part in category.split("/") if part.strip()]
             if not category_parts:
@@ -769,11 +773,11 @@ class PromptServer():
             if category_root in allowed_media_roots:
                 return False
 
+            if category_root == "partner":
+                return len(category_parts) <= 1 or category_parts[1] not in allowed_media_roots
+
             if category_root == "company-remote":
                 return False
-
-            if category_root == "partner":
-                return True
 
             return category_root != "remote video api"
 
@@ -785,7 +789,7 @@ class PromptServer():
                 for x in nodes.NODE_CLASS_MAPPINGS:
                     try:
                         info = node_info(x)
-                        if is_hidden_node_info(info):
+                        if is_hidden_node_info(info, x):
                             continue
                         out[x] = info
                     except Exception:
@@ -799,7 +803,7 @@ class PromptServer():
             out = {}
             if (node_class is not None) and (node_class in nodes.NODE_CLASS_MAPPINGS):
                 info = node_info(node_class)
-                if not is_hidden_node_info(info):
+                if not is_hidden_node_info(info, node_class):
                     out[node_class] = info
             return web.json_response(out)
 

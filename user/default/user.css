@@ -2,3 +2,11 @@
 .model-library-tab-button {
   display: none !important;
 }
+/* Hide the run mode dropdown when only the normal Run option is available. */
+[data-testid="queue-mode-menu-trigger"] {
+  display: none !important;
+}
+/* Hide low-frequency selected-node toolbar actions marked by the UI simplifier extension. */
+button[data-comfy-api-edition-hidden="true"] {
+  display: none !important;
+}
