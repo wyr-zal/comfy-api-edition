@@ -75,6 +75,7 @@ def generate_video(
     last_frame: Any = None,
     reference_images: list[Any] | None = None,
     reference_video: Any = None,
+    reference_videos: list[Any] | None = None,
     reference_video_url: str = "",
     extra_values: dict[str, Any] | None = None,
 ) -> tuple[Any, str]:
@@ -100,7 +101,7 @@ def generate_video(
         "last_frame": last_frame,
         "reference_images": reference_images or [],
     }
-    videos = {"reference_video": reference_video}
+    videos = {"reference_video": reference_video, "reference_videos": reference_videos or []}
     payload = _build_payload(config, values=values, images=images, videos=videos)
     response_data = _submit(config, payload)
     url = _resolve_result_url(config, response_data, output_type="video")
@@ -190,6 +191,14 @@ def _build_payload(
             payload[config.video_field] = encoded_video
         if config.reference_videos_field and config.reference_videos_field not in payload:
             payload[config.reference_videos_field] = [encoded_video]
+
+    reference_videos = [vid for vid in videos.get("reference_videos", []) if vid is not None]
+    if reference_videos:
+        encoded_videos = [_video_to_data_uri(vid) for vid in reference_videos]
+        if config.video_field and config.video_field not in payload:
+            payload[config.video_field] = encoded_videos[0]
+        if config.reference_videos_field and config.reference_videos_field not in payload:
+            payload[config.reference_videos_field] = encoded_videos
 
     return payload
 
@@ -353,6 +362,9 @@ def _extract_value(data: Any, path: str) -> Any:
 
 def _render_template(value: Any, variables: dict[str, Any]) -> Any:
     if isinstance(value, str):
+        for key, replacement in variables.items():
+            if value == "{" + key + "}":
+                return "" if replacement is None else replacement
         out = value
         for key, replacement in variables.items():
             if isinstance(replacement, (dict, list)):

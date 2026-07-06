@@ -16,11 +16,13 @@ def _json_error(status: int, code: str, message: str):
     return web.json_response({"error": {"code": code, "message": message}}, status=status)
 
 
+@PromptServer.instance.routes.get("/api/company_remote/configs")
 @PromptServer.instance.routes.get("/company_remote/configs")
 async def list_company_remote_configs(request):
     return web.json_response({"configs": load_configs(include_secret=False)})
 
 
+@PromptServer.instance.routes.post("/api/company_remote/configs")
 @PromptServer.instance.routes.post("/company_remote/configs")
 async def create_company_remote_config(request):
     try:
@@ -30,6 +32,7 @@ async def create_company_remote_config(request):
         return _json_error(400, "INVALID_CONFIG", str(exc))
 
 
+@PromptServer.instance.routes.put("/api/company_remote/configs/{name}")
 @PromptServer.instance.routes.put("/company_remote/configs/{name}")
 async def update_company_remote_config(request):
     try:
@@ -40,6 +43,7 @@ async def update_company_remote_config(request):
         return _json_error(400, "INVALID_CONFIG", str(exc))
 
 
+@PromptServer.instance.routes.delete("/api/company_remote/configs/{name}")
 @PromptServer.instance.routes.delete("/company_remote/configs/{name}")
 async def delete_company_remote_config(request):
     try:
@@ -49,6 +53,7 @@ async def delete_company_remote_config(request):
         return _json_error(400, "INVALID_CONFIG", str(exc))
 
 
+@PromptServer.instance.routes.post("/api/company_remote/test")
 @PromptServer.instance.routes.post("/company_remote/test")
 async def test_company_remote_config(request):
     try:

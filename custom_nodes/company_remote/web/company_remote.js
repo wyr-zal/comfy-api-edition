@@ -28,6 +28,8 @@
       .crapi-close { width: 40px; height: 40px; padding: 0; border-radius: 10px; font-size: 20px; color: #6b7280; }
       .crapi-item { width: 100%; justify-content: flex-start; text-align: left; margin: 6px 0; overflow: hidden; text-overflow: ellipsis; }
       .crapi-item.active { border-color: #bfdbfe; background: #eff6ff; color: #2563eb; box-shadow: inset 3px 0 0 #2563eb; }
+      .crapi-template-title { margin: 14px 2px 6px; color: #6b7280; font-size: 12px; font-weight: 800; }
+      .crapi-template { justify-content: flex-start !important; margin: 4px 0; min-height: 34px !important; padding: 7px 10px !important; border-color: #e0e7ff !important; background: #f8fafc !important; color: #334155 !important; }
       .crapi-danger { border-color: #fecaca !important; background: #fef2f2 !important; color: #dc2626 !important; }
       .crapi-primary { border-color: #2563eb !important; background: #2563eb !important; color: #fff !important; }
       .crapi-menu-button { margin: 4px; min-height: 36px; border-color: #dbeafe; background: #eff6ff; color: #2563eb; }
@@ -71,6 +73,120 @@
       extra_headers: {},
     };
   }
+
+  function templateConfig(name, overrides) {
+    return { ...emptyConfig(), name, ...overrides };
+  }
+
+  const CONFIG_TEMPLATES = {
+    seedream: {
+      label: "Seedream",
+      build: () => templateConfig("seedream", {
+        submit_path: "/seedream/generations",
+        poll_path_template: "/seedream/tasks/{task_id}",
+        request_template: {
+          provider: "seedream",
+          operation: "{operation}",
+          model: "{model}",
+          prompt: "{prompt}",
+          size: "{size_preset}",
+          width: "{width}",
+          height: "{height}",
+          seed: "{seed}",
+          max_images: "{max_images}",
+          sequential_image_generation: "{sequential_image_generation}",
+          watermark: "{watermark}",
+        },
+        response_image_url_path: "data.0.url",
+        response_result_url_path: "url",
+      }),
+    },
+    seedance2: {
+      label: "Seedance 2.0",
+      build: () => templateConfig("seedance2", {
+        submit_path: "/seedance2/tasks",
+        poll_path_template: "/seedance2/tasks/{task_id}",
+        request_template: {
+          provider: "seedance2",
+          operation: "{operation}",
+          model: "{model}",
+          prompt: "{prompt}",
+          resolution: "{resolution}",
+          ratio: "{ratio}",
+          duration: "{duration}",
+          seed: "{seed}",
+          generate_audio: "{generate_audio}",
+          watermark: "{watermark}",
+        },
+        response_video_url_path: "content.video_url",
+        response_result_url_path: "video_url",
+        response_task_id_path: "id",
+      }),
+    },
+    kling: {
+      label: "Kling",
+      build: () => templateConfig("kling", {
+        submit_path: "/kling/videos/image2video",
+        poll_path_template: "/kling/videos/image2video/{task_id}",
+        image_field: "start_frame",
+        request_template: {
+          provider: "kling",
+          operation: "{operation}",
+          model_name: "{model_name}",
+          model: "{model}",
+          prompt: "{prompt}",
+          negative_prompt: "{negative_prompt}",
+          cfg_scale: "{cfg_scale}",
+          mode: "{mode}",
+          aspect_ratio: "{ratio}",
+          duration: "{duration}",
+        },
+        response_video_url_path: "data.video_url",
+        response_result_url_path: "video_url",
+        response_task_id_path: "data.task_id",
+      }),
+    },
+    vidu: {
+      label: "Vidu",
+      build: () => templateConfig("vidu", {
+        submit_path: "/vidu/generations",
+        poll_path_template: "/vidu/generations/{task_id}",
+        request_template: {
+          provider: "vidu",
+          operation: "{operation}",
+          model: "{model}",
+          prompt: "{prompt}",
+          resolution: "{resolution}",
+          duration: "{duration}",
+          seed: "{seed}",
+          audio: "{audio}",
+        },
+        response_video_url_path: "creations.0.url",
+        response_result_url_path: "url",
+      }),
+    },
+    minimax_hailuo: {
+      label: "MiniMax/Hailuo",
+      build: () => templateConfig("minimax_hailuo", {
+        submit_path: "/minimax/video_generation",
+        poll_path_template: "/minimax/video_generation/{task_id}",
+        image_field: "first_frame_image",
+        request_template: {
+          provider: "minimax_hailuo",
+          operation: "{operation}",
+          model: "{model}",
+          prompt: "{prompt}",
+          prompt_text: "{prompt}",
+          duration: "{duration}",
+          resolution: "{resolution}",
+          seed: "{seed}",
+          prompt_optimizer: "{prompt_optimizer}",
+        },
+        response_video_url_path: "file.video_url",
+        response_result_url_path: "video_url",
+      }),
+    },
+  };
 
   async function api(path, options = {}) {
     const res = await fetch(`${API_BASE}${path}`, { ...options, headers: { "Content-Type": "application/json", ...(options.headers || {}) } });
@@ -195,8 +311,23 @@
       list.innerHTML = "";
       const add = button("＋ 新建配置", "crapi-primary");
       add.style.width = "100%";
-      add.onclick = () => setFormValues(form, { ...emptyConfig(), name: nextName() });
+      add.onclick = () => { selectedName = ""; setFormValues(form, { ...emptyConfig(), name: nextName() }); renderList(); };
       list.appendChild(add);
+      const templateTitle = document.createElement("div");
+      templateTitle.className = "crapi-template-title";
+      templateTitle.textContent = "从模板创建";
+      list.appendChild(templateTitle);
+      Object.entries(CONFIG_TEMPLATES).forEach(([key, tpl]) => {
+        const tplBtn = button(tpl.label, "crapi-template");
+        tplBtn.style.width = "100%";
+        tplBtn.onclick = () => {
+          selectedName = "";
+          setFormValues(form, tpl.build());
+          status.textContent = `已套用 ${tpl.label} 模板。请按公司订阅平台文档填写 Base URL / 路径 / Header 后保存。`;
+          renderList();
+        };
+        list.appendChild(tplBtn);
+      });
       configs.forEach((cfg) => {
         const item = button(cfg.name, "crapi-item" + (cfg.name === selectedName ? " active" : ""));
         item.onclick = () => { selectedName = cfg.name; setFormValues(form, cfg); renderList(); };
@@ -214,7 +345,7 @@
         await refresh(data.config.name);
       } catch (err) { status.textContent = `保存失败：${err.message}`; }
     };
-    newBtn.onclick = (event) => { event.preventDefault(); setFormValues(form, { ...emptyConfig(), name: nextName() }); status.textContent = ""; };
+    newBtn.onclick = (event) => { event.preventDefault(); selectedName = ""; setFormValues(form, { ...emptyConfig(), name: nextName() }); status.textContent = ""; renderList(); };
     testBtn.onclick = async (event) => {
       event.preventDefault();
       try { const data = await api("/test", { method: "POST", body: JSON.stringify(readFormValues(form)) }); status.textContent = `测试${data.ok ? "成功" : "完成"}：HTTP ${data.status}\n${data.body || ""}`; }
