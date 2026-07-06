@@ -34,6 +34,9 @@
     "Group": "组",
     "Save Selected as Template": "将选定节点另存为模板",
     "Node Templates": "节点模板",
+    "Open in new tab": "在新标签页打开",
+    "Copy link": "复制链接",
+    "Delete": "删除",
   };
 
   const MENU_TRANSLATIONS = new Map(
@@ -111,9 +114,13 @@
   }
 
   function getMenuChildren(menu) {
-    return Array.from(menu.children || []).filter((child) => {
+    return Array.from(menu.querySelectorAll?.(":scope > *, :scope > [role='menuitem'], :scope > [cmd], :scope > li") || menu.children || []).filter((child) => {
       if (!(child instanceof HTMLElement)) return false;
-      return child.classList.contains("litemenu-entry") || child.getAttribute("role") === "menuitem";
+      if (child.matches?.(".litemenu-title")) return false;
+      return child.classList.contains("litemenu-entry")
+        || child.getAttribute("role") === "menuitem"
+        || child.hasAttribute("cmd")
+        || child.matches?.("li, button, .p-menuitem, .p-contextmenu-item, .context-menu-item, [data-testid*='menu']");
     });
   }
 
@@ -128,6 +135,7 @@
   }
 
   function setElementLabel(el, translated) {
+    const labelSelector = ".p-menuitem-label, .menu-label, .context-menu-label, [data-label], span, div";
     const directTextNode = Array.from(el.childNodes || []).find(
       (node) => node.nodeType === Node.TEXT_NODE && normalizeText(node.textContent)
     );
@@ -137,14 +145,14 @@
       return;
     }
 
-    const labelChild = Array.from(el.children || []).find((child) => {
+    const labelChild = Array.from(el.querySelectorAll?.(labelSelector) || []).find((child) => {
       if (!(child instanceof HTMLElement)) return false;
-      if (child.children.length > 0) return false;
-      return Boolean(getTranslation(child.textContent));
+      return Boolean(getTranslation(child.textContent || child.getAttribute("aria-label") || child.getAttribute("title")));
     });
 
     if (labelChild) {
-      labelChild.textContent = translated;
+      if (normalizeText(labelChild.textContent)) labelChild.textContent = translated;
+      else labelChild.setAttribute("aria-label", translated);
       return;
     }
 
@@ -153,7 +161,7 @@
 
   function translateElementLabel(el) {
     if (!(el instanceof HTMLElement)) return;
-    const translated = getTranslation(el.textContent);
+    const translated = getTranslation(el.textContent || el.getAttribute("aria-label") || el.getAttribute("title"));
     if (!translated) return;
     if (normalizeText(el.textContent) === translated) return;
     setElementLabel(el, translated);
@@ -208,7 +216,18 @@
   }
 
   function simplifyAllContextMenus(root = document) {
-    root.querySelectorAll?.(".litecontextmenu, .litemenubar-panel").forEach(simplifyContextMenu);
+    const selectors = [
+      ".litecontextmenu",
+      ".litemenubar-panel",
+      ".p-contextmenu",
+      ".p-menu",
+      "[role='menu']",
+      "[data-testid*='context-menu']",
+      "[class*='contextMenu']",
+      "[class*='context-menu']",
+    ].join(",");
+    if (root.matches?.(selectors)) simplifyContextMenu(root);
+    root.querySelectorAll?.(selectors).forEach(simplifyContextMenu);
   }
 
   function hasHiddenIcon(button) {
@@ -281,11 +300,11 @@
         for (const node of mutation.addedNodes) {
           if (!(node instanceof Element)) continue;
           safeSimplify(node);
-          if (node.matches?.(".litecontextmenu, .litemenubar-panel")) simplifyContextMenu(node);
         }
       }
     });
     observer.observe(document.documentElement, { childList: true, subtree: true });
+    window.setInterval(() => safeSimplify(), 1200);
   }
 
   if (document.readyState === "loading") {
