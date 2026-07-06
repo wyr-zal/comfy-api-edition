@@ -197,10 +197,12 @@ class CompanySeedreamImage(IO.ComfyNode):
             display_name="公司 Seedream 图片生成 / 编辑",
             category="company-remote/image/Seedream",
             description="公司远程订阅 Seedream 风格图片生成 / 编辑节点，请求发送到可配置的公司接口。",
+            search_aliases=["Company Seedream 4.5 & 5.0", "Seedream Image"],
             inputs=[
                 IO.Combo.Input("model", options=SEEDREAM_MODEL_OPTIONS, display_name="模型"),
                 IO.String.Input(
                     "prompt",
+                    display_name="提示词",
                     multiline=True,
                     default="",
                     tooltip="Text prompt for creating or editing an image.",
@@ -332,6 +334,7 @@ class CompanySeedance2TextToVideo(IO.ComfyNode):
             display_name="公司 Seedance 2.0 文生视频",
             category="company-remote/video/Seedance",
             description="公司远程订阅 Seedance 2.0 文生视频节点。",
+            search_aliases=["Company Seedance 2.0 Text to Video", "Seedance Text to Video"],
             inputs=[
                 IO.DynamicCombo.Input(
                     "model",
@@ -386,6 +389,7 @@ class CompanySeedance2FirstLastFrame(IO.ComfyNode):
             display_name="公司 Seedance 2.0 首尾帧视频",
             category="company-remote/video/Seedance",
             description="公司远程订阅 Seedance 2.0 首尾帧视频节点。",
+            search_aliases=["Company Seedance 2.0 First-Last-Frame to Video", "Seedance First Last Frame"],
             inputs=[
                 IO.DynamicCombo.Input(
                     "model",
@@ -472,6 +476,7 @@ class CompanySeedance2ReferenceVideo(IO.ComfyNode):
             display_name="公司 Seedance 2.0 参考生成视频",
             category="company-remote/video/Seedance",
             description="公司远程订阅 Seedance 2.0 参考图 / 参考视频生成节点。",
+            search_aliases=["Company Seedance 2.0 Reference to Video", "Seedance Reference Video"],
             inputs=[
                 IO.DynamicCombo.Input(
                     "model",
@@ -538,6 +543,7 @@ class CompanyKlingImageToVideo(IO.ComfyNode):
             display_name="公司 Kling 图生视频",
             category="company-remote/video/Kling",
             description="公司远程订阅 Kling 图生视频节点。",
+            search_aliases=["Company Kling Image to Video", "Kling Image(First Frame) to Video"],
             inputs=[
                 IO.Image.Input("start_frame", display_name="首帧图", tooltip="用于生成视频的参考图片。"),
                 IO.String.Input("prompt", display_name="提示词", multiline=True, tooltip="正向提示词。"),
@@ -592,9 +598,11 @@ class CompanyViduImageToVideo(IO.ComfyNode):
             display_name="公司 Vidu Q3 图生视频",
             category="company-remote/video/Vidu",
             description="公司远程订阅 Vidu Q3 图生视频节点。",
+            search_aliases=["Company Vidu Q3 Image-to-Video Generation", "Vidu Image to Video"],
             inputs=[
                 IO.DynamicCombo.Input(
                     "model",
+                    display_name="模型",
                     options=[
                         IO.DynamicCombo.Option(
                             "viduq3-pro",
@@ -647,6 +655,7 @@ class CompanyViduImageToVideo(IO.ComfyNode):
                 IO.String.Input("prompt", display_name="提示词", multiline=True, default="", tooltip="可选的视频生成提示词。"),
                 IO.Int.Input(
                     "seed",
+                    display_name="种子",
                     default=1,
                     min=0,
                     max=2147483647,
@@ -683,6 +692,7 @@ class CompanyMiniMaxHailuoVideo(IO.ComfyNode):
             display_name="公司 MiniMax / Hailuo 视频",
             category="company-remote/video/MiniMax",
             description="公司远程订阅 MiniMax / Hailuo 视频生成节点。",
+            search_aliases=["Company MiniMax Hailuo Video", "MiniMax Hailuo Video"],
             inputs=[
                 IO.String.Input(
                     "prompt_text",
